@@ -24,6 +24,38 @@ YouTube page                      Extension background               Offscreen d
 
 **Model:** [`textdetox/bert-multilingual-toxicity-classifier`](https://huggingface.co/textdetox/bert-multilingual-toxicity-classifier), converted to ONNX and compressed to 8-bit (179 MB). It supports 14 languages, including English, French, Spanish, German and Arabic.
 
+### How the extension uses the model
+
+The model file is **data, not code**: about 178 million numbers learned during training. It cannot run by itself; an engine reads it and does the calculations. There is **no backend**. Everything below runs inside the user's Chrome, on their computer.
+
+```
+User scrolls YouTube   (does nothing special)
+        │
+        ▼
+Our extension code      "Here's a comment, is it toxic?"
+        │
+        ▼
+transformers.js         Library: turns text into tokens and calls the engine
+        │
+        ▼
+ONNX Runtime            Engine (WebAssembly): does the calculations
+        │                reading the numbers from ↓
+        ▼
+model_quantized.onnx    The model file: the learned numbers
+        │
+        ▼
+Result: toxic 0.97 → our code blurs the comment
+```
+
+If you know Java, it works like a database:
+
+| Java + database | This extension |
+|---|---|
+| Your code | Our extension code |
+| JDBC driver / Hibernate | **transformers.js** |
+| Database engine (PostgreSQL) | **ONNX Runtime** |
+| Data on disk | **The model file** |
+
 ## Getting started
 
 Requirements: Node.js 22.18+ (scripts import TypeScript directly), Python 3.10+ (only to prepare the model), Chrome 116+.
