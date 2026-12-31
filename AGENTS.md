@@ -28,6 +28,38 @@ Guide for AI coding agents working on **Peaceful Comments**, a Manifest V3 Chrom
 - `src/background/service-worker.ts` only creates the offscreen document and forwards `classify-comments` requests.
 - `src/offscreen/` hosts the model (`transformers.js` + `onnxruntime-web`, WebAssembly). It lives longer than the service worker, so the 179 MB model is not reloaded constantly. The score cache is shared by all tabs.
 - `src/shared/config.ts` is the single source of truth for model id, threshold and limits. Scripts import it directly (`../src/shared/config.ts`, Node type stripping).
+- There is **no backend**. The model ships inside the extension and runs on the user's machine. Chrome only executes the extension; the Chrome Web Store only hosts the download.
+
+## Model pipeline
+
+```
+Hugging Face model → npm run model:prepare → models/<MODEL_ID>/ → npm run build → dist/models/<MODEL_ID>/
+```
+
+- `models/` is the prepared model (ONNX, int8, label names added). Generated once, gitignored (179 MB, over GitHub's file limit).
+- `dist/` is wiped and rebuilt on every build; the model is copied into it from `models/`.
+- Git stores the recipe (`scripts/prepare-model.sh`), never the model files.
+- Swapping the model must not require extension code changes: only `SOURCE_MODEL` in `prepare-model.sh` and, if the id changes, `MODEL_ID` in `src/shared/config.ts`.
+
+## Fine-tuning plan (roadmap step 6)
+
+The model is a standard `BertForSequenceClassification` with public weights, so it can be fine-tuned by continuing training from `textdetox/bert-multilingual-toxicity-classifier` with Hugging Face `Trainer`.
+
+Goal: fix known weaknesses (internet slang such as "rickroll", Moroccan Darija, Arabic in Latin letters) without getting worse elsewhere.
+
+Steps:
+1. Collect real comments, prioritising the kinds the model gets wrong.
+2. Label each one `toxic` or `neutral` by hand. Data quality matters more than training settings.
+3. Split into train and test sets. The test set (`eval/samples.json` is its seed) must never be used for training and should come from many videos and topics.
+4. Train from the textdetox checkpoint, most likely on a rented GPU. Training on an Apple M1 is untested.
+5. Compare with `npm run model:evaluate` on the test set. Keep the new model only if it hides fewer harmless comments and catches at least as many toxic ones in every language.
+6. Point `SOURCE_MODEL` in `scripts/prepare-model.sh` at the fine-tuned checkpoint (local path or Hugging Face id), run `npm run model:prepare`, then `npm run build` and `npm run test:e2e`.
+
+Rules:
+- Mix general examples in all supported languages into the training data, otherwise the model forgets what it knew (catastrophic forgetting).
+- Very small datasets get memorised. Expect at least a few hundred labelled examples per weakness (an estimate, to be measured).
+- The fine-tuned model is a derivative and stays under **OpenRAIL++**; keep `THIRD_PARTY_NOTICES.md` up to date.
+- Prerequisites are roadmap step 3 (test set) and step 5 (user feedback), because they produce the labelled data.
 
 ## Code conventions
 
