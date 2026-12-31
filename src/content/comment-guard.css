@@ -1,0 +1,31 @@
+[data-peaceful-state="pending"],
+[data-peaceful-state="hidden"] {
+  filter: blur(6px);
+  user-select: none;
+  pointer-events: none;
+}
+
+[data-peaceful-state="safe"],
+[data-peaceful-state="revealed"] {
+  transition: filter 150ms ease-out;
+}
+
+.peaceful-reveal-button {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 16px;
+  background: var(--yt-spec-badge-chip-background, rgba(0, 0, 0, 0.05));
+  color: var(--yt-spec-text-primary, #0f0f0f);
+  font-family: "Roboto", "Arial", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.peaceful-reveal-button:hover {
+  background: var(--yt-spec-button-chip-background-hover, rgba(0, 0, 0, 0.1));
+}
