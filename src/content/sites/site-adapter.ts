@@ -1,4 +1,5 @@
 export interface SiteAdapter {
   readonly commentSelector: string;
-  findCommentBody(comment: Element): HTMLElement | null;
+  findCommentText(comment: Element): string | undefined;
+  findCommentContent(comment: Element): HTMLElement | null;
 }

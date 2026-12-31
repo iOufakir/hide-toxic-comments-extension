@@ -1,0 +1,18 @@
+{
+  "extensionName": {
+    "message": "Peaceful Comments",
+    "description": "Name shown in the Chrome Web Store and on chrome://extensions"
+  },
+  "extensionDescription": {
+    "message": "Masque les commentaires toxiques grâce à un modèle d'IA qui fonctionne sur votre appareil. Vos commentaires ne quittent jamais votre navigateur.",
+    "description": "Short description shown in the Chrome Web Store"
+  },
+  "hiddenCommentReason": {
+    "message": "Masqué : peut être offensant",
+    "description": "Replaces a hidden comment; explains why it is hidden"
+  },
+  "showHiddenComment": {
+    "message": "Afficher",
+    "description": "Button that reveals a hidden comment"
+  }
+}

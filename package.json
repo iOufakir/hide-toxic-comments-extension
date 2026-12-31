@@ -4,6 +4,9 @@
   "private": true,
   "description": "Chrome extension that hides toxic comments with an on-device multilingual model.",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "watch": "node scripts/build.mjs --watch",

@@ -1,5 +1,5 @@
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import * as esbuild from "esbuild";
 import { MODEL_ID } from "../src/shared/config.ts";
 
@@ -7,6 +7,7 @@ const OUTPUT_DIRECTORY = "dist";
 const MODEL_SOURCE = join("models", MODEL_ID);
 const RUNTIME_SOURCE = join("node_modules", "onnxruntime-web", "dist");
 const RUNTIME_FILES = ["ort-wasm-simd-threaded.asyncify.mjs", "ort-wasm-simd-threaded.asyncify.wasm"];
+const STYLESHEETS = ["src/content/comment-guard.css", "src/content/sites/youtube-theme.css"];
 const isWatchMode = process.argv.includes("--watch");
 
 const sharedOptions = {
@@ -40,7 +41,7 @@ if (isWatchMode) {
 function copyStaticFiles() {
   cpSync("public", OUTPUT_DIRECTORY, { recursive: true });
   mkdirSync(join(OUTPUT_DIRECTORY, "content"), { recursive: true });
-  cpSync("src/content/comment-guard.css", join(OUTPUT_DIRECTORY, "content", "comment-guard.css"));
+  STYLESHEETS.forEach((stylesheet) => cpSync(stylesheet, join(OUTPUT_DIRECTORY, "content", basename(stylesheet))));
 }
 
 function copyRuntimeFiles() {

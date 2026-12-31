@@ -22,3 +22,7 @@ The use restrictions forbid, among other things, using the model to harass, defa
 
 - `@huggingface/transformers`: Apache-2.0
 - `onnxruntime-web`: MIT
+
+## Icons
+
+- "Visibility off" icon in `src/content/hidden-comment-notice.ts`: Material Icons by Google, Apache-2.0 (https://github.com/google/material-design-icons)

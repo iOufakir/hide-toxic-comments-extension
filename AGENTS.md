@@ -23,8 +23,9 @@ Guide for AI coding agents working on **Peaceful Comments**, a Manifest V3 Chrom
 
 ## Architecture
 
-- `src/content/` runs in the web page. `CommentModerator` is site-independent: it finds comments through a `SiteAdapter`, blurs them (`data-peaceful-state="pending"`), checks only comments near the viewport, then sets `safe`, `hidden`, `revealed` or `failed`.
-- `src/content/sites/` has one adapter per website. Adding a site means a new adapter, a new entry file (like `youtube.ts`), a bundle in `scripts/build.mjs` and a `content_scripts` entry in `public/manifest.json`.
+- `src/content/` runs in the web page. `CommentModerator` is site-independent: it finds comments through a `SiteAdapter`, blurs their content area (`data-peaceful-state="pending"`), checks only comments near the viewport, then sets `safe`, `hidden`, `revealed` or `failed`. `hidden` collapses the whole content area (text and attachments) and inserts the notice from `hidden-comment-notice.ts`.
+- `src/content/sites/` has one adapter per website: `findCommentText` (what the model reads) and `findCommentContent` (what gets blurred or hidden), plus a theme stylesheet that sets `--peaceful-text-color`. Adding a site means a new adapter, a theme CSS, a new entry file (like `youtube.ts`), entries in `scripts/build.mjs` (bundle and `STYLESHEETS`) and a `content_scripts` entry in `public/manifest.json`.
+- User-facing text lives in `public/_locales/{en,fr,ar}/messages.json` and is read with `chrome.i18n.getMessage` (`src/content/notice-labels.ts`). Never hard-code interface text; add the key to every locale.
 - `src/background/service-worker.ts` only creates the offscreen document and forwards `classify-comments` requests.
 - `src/offscreen/` hosts the model (`transformers.js` + `onnxruntime-web`, WebAssembly). It lives longer than the service worker, so the 179 MB model is not reloaded constantly. The score cache is shared by all tabs.
 - `src/shared/config.ts` is the single source of truth for model id, threshold and limits. Scripts import it directly (`../src/shared/config.ts`, Node type stripping).
@@ -73,6 +74,10 @@ Rules:
 
 Add an entry whenever something surprised you or cost time. Newest first. Format: `YYYY-MM-DD: lesson (evidence)`.
 
+- 2026-12-31: YouTube no longer exposes `--yt-spec-*` colour variables, and comment text colour is set on the text element, not its parent, so `color: inherit` gave black text in dark mode. Theme colours are set per site (`youtube-theme.css`, switching on `html[dark]`; measured #0f0f0f light, #f1f1f1 dark).
+- 2026-12-31: YouTube comments can carry image attachments (`ytw-comment-image-attachment-view-model`) next to `#content-text` inside `#expander`. Hide `#expander`, not only the text, or the image stays visible.
+- 2026-12-31: Headless Chromium on macOS ignores `--lang`, so `chrome.i18n` stays English. To check another locale, test a copy of `dist/` that keeps only that `_locales` folder and sets it as `default_locale`. Force YouTube dark mode with the cookie `PREF=f6=400`.
+- 2026-12-31: Hidden comments use `display: none`, so Playwright `waitForSelector` must use `state: "attached"` when it can match a hidden comment. YouTube sometimes does not load comments in headless mode; the e2e test reloads up to 3 times.
 - 2026-12-31: The model gives very high toxic scores to harmless internet slang ("First rickroll of the year" = 0.99). Threshold changes cannot fix this; it is a fine-tuning problem. Real toxic samples score ≥ 0.957, so the threshold is 0.8 (`npm run model:evaluate`).
 - 2026-12-31: Score comments **one at a time**. Batching pads every comment to the longest one: 16 mixed comments took 6.4 s batched versus ~3.1 s one by one (measured in Chromium).
 - 2026-12-31: 4 WebAssembly threads gave no speed-up (121 ms vs 122 ms per comment). Whether cross-origin isolation was actually active in that test was not confirmed; recheck before trying threads again.

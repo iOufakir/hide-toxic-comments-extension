@@ -4,7 +4,7 @@ A Chrome extension that hides toxic comments using an AI model that runs **entir
 
 > **Status:** v2, Step 1 (experimental). YouTube only. Loaded as an unpacked extension; not yet published on the Chrome Web Store.
 
-![A toxic YouTube comment blurred with a "Show hidden comment" button](docs/youtube-hidden-comment.png)
+![A toxic YouTube comment replaced by "Hidden: may be offensive · Show"](docs/youtube-hidden-comment.png)
 
 ## How it works
 
@@ -19,8 +19,9 @@ YouTube page                      Extension background               Offscreen d
 
 1. New comments are **blurred immediately** so you never see toxic text before it is checked.
 2. Only comments near the visible area are checked, a few at a time.
-3. The model scores each comment. A score of **0.8 or higher** keeps it blurred with a **Show hidden comment** button; anything lower is unblurred.
-4. If the model fails, comments are unblurred. The extension never hides everything because of an error.
+3. The model scores each comment. A score of **0.8 or higher** collapses the comment (text and attached images) into one line, **"Hidden: may be offensive · Show"**; anything lower is unblurred.
+4. **Show** brings the full comment back.
+5. If the model fails, comments are unblurred. The extension never hides everything because of an error.
 
 **Model:** [`textdetox/bert-multilingual-toxicity-classifier`](https://huggingface.co/textdetox/bert-multilingual-toxicity-classifier), converted to ONNX and compressed to 8-bit (179 MB). It supports 14 languages, including English, French, Spanish, German and Arabic.
 
@@ -44,7 +45,7 @@ ONNX Runtime            Engine (WebAssembly): does the calculations
 model_quantized.onnx    The model file: the learned numbers
         │
         ▼
-Result: toxic 0.97 → our code blurs the comment
+Result: toxic 0.97 → our code hides the comment
 ```
 
 If you know Java, it works like a database:
@@ -72,6 +73,10 @@ Then in Chrome:
 3. Open any YouTube video and scroll to the comments.
 
 After code changes, run `npm run build` again (or `npm run watch`) and click the reload icon on the extension card.
+
+## Languages
+
+The interface follows Chrome's language: **English**, **French** and **Arabic** (`public/_locales/`). To add one, copy `public/_locales/en/messages.json` into a new folder named with the language code and translate the `message` values. The model itself understands 14 languages regardless of the interface language.
 
 ## Scripts
 
@@ -106,16 +111,19 @@ Evaluation on the 26 samples in `eval/samples.json`: every toxic sample is caugh
 - **Weak Arabic dialects.** The model's authors report an Arabic F1 of only 0.51. Moroccan Darija and Arabic written in Latin letters are likely worse.
 - **The model is bundled with the extension.** That is fine for testing, but the store release needs a decision on downloading it at first run instead.
 - **Desktop only.** Chrome on Android does not support extensions.
+- **Images are not checked.** A comment is judged on its text only; attached images are hidden or shown together with it.
 
 ## Project structure
 
 ```
-public/                  Copied to dist/ as is (manifest, icons, offscreen.html)
+public/                  Copied to dist/ as is (manifest, icons, offscreen.html, translations)
+  _locales/              Interface text in English, French and Arabic
 src/
   background/            Service worker: creates the offscreen document and forwards requests
   offscreen/             Loads the model and scores comments (with a shared cache)
   content/               Runs on YouTube: finds, blurs, hides and reveals comments
-    sites/               One adapter per website (how to find comments and their text)
+    hidden-comment-notice  The "Hidden: may be offensive · Show" line
+    sites/               One adapter (and theme colours) per website
   shared/                Settings and message types used everywhere
 scripts/                 Build, model preparation and evaluation
 eval/samples.json        Labelled comments used to measure the model

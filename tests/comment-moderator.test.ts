@@ -1,13 +1,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CommentModerator, REVEAL_BUTTON_CLASS, STATE_ATTRIBUTE, type ScoreComments } from "../src/content/comment-moderator";
+import { CommentModerator, STATE_ATTRIBUTE, type ScoreComments } from "../src/content/comment-moderator";
+import { NOTICE_CLASS, SHOW_BUTTON_CLASS } from "../src/content/hidden-comment-notice";
 import { youtubeAdapter } from "../src/content/sites/youtube-adapter";
 
 const FIXTURE = readFileSync(join(import.meta.dirname, "fixtures", "youtube-comments.html"), "utf8");
 const TOXIC_WORD = "idiot";
 const TOXIC_SCORE = 0.97;
 const NEUTRAL_SCORE = 0.02;
+const NOTICE_LABELS = { reason: "Hidden: may be offensive", show: "Show" };
 
 class ImmediatelyVisibleObserver {
   constructor(private readonly callback: IntersectionObserverCallback) {}
@@ -21,20 +23,30 @@ class ImmediatelyVisibleObserver {
 const scoreByKeyword: ScoreComments = async (texts) =>
   texts.map((text) => (text.includes(TOXIC_WORD) ? TOXIC_SCORE : NEUTRAL_SCORE));
 
-function commentBodies(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>("#content-text")];
+const IMAGE_ATTACHMENT_SELECTOR = "ytw-comment-image-attachment-view-model";
+
+function commentContents(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>("#expander")];
 }
 
-function stateOf(body: HTMLElement): string | null {
-  return body.getAttribute(STATE_ATTRIBUTE);
+function commentText(content: HTMLElement): HTMLElement {
+  return content.querySelector<HTMLElement>("#content-text")!;
 }
 
-function revealButtons(): HTMLButtonElement[] {
-  return [...document.querySelectorAll<HTMLButtonElement>(`.${REVEAL_BUTTON_CLASS}`)];
+function stateOf(element: HTMLElement): string | null {
+  return element.getAttribute(STATE_ATTRIBUTE);
+}
+
+function notices(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>(`.${NOTICE_CLASS}`)];
+}
+
+function showButtons(): HTMLButtonElement[] {
+  return [...document.querySelectorAll<HTMLButtonElement>(`.${SHOW_BUTTON_CLASS}`)];
 }
 
 function startModerator(scoreComments: ScoreComments): CommentModerator {
-  const moderator = new CommentModerator(youtubeAdapter, scoreComments);
+  const moderator = new CommentModerator(youtubeAdapter, scoreComments, NOTICE_LABELS);
   moderator.scan();
   return moderator;
 }
@@ -45,9 +57,9 @@ describe("CommentModerator on YouTube comments", () => {
     document.body.innerHTML = FIXTURE;
   });
 
-  it("hides toxic comments, keeps neutral ones visible and skips empty comments", async () => {
+  it("replaces toxic comments and their attachments with a notice, keeps neutral ones visible and skips empty comments", async () => {
     // Given
-    const [neutral, toxic, empty] = commentBodies();
+    const [neutral, toxic, empty] = commentContents();
 
     // When
     startModerator(scoreByKeyword);
@@ -56,21 +68,24 @@ describe("CommentModerator on YouTube comments", () => {
     await vi.waitFor(() => expect(stateOf(toxic)).toBe("hidden"));
     expect(stateOf(neutral)).toBe("safe");
     expect(stateOf(empty)).toBeNull();
-    expect(revealButtons()).toHaveLength(1);
+    expect(notices()).toHaveLength(1);
+    expect(toxic.nextElementSibling).toBe(notices()[0]);
+    expect(notices()[0].textContent).toContain(NOTICE_LABELS.reason);
+    expect(toxic.querySelector(IMAGE_ATTACHMENT_SELECTOR)).not.toBeNull();
   });
 
-  it("reveals a hidden comment when the user clicks the reveal button", async () => {
+  it("reveals a hidden comment when the user clicks show", async () => {
     // Given
-    const [, toxic] = commentBodies();
+    const [, toxic] = commentContents();
     startModerator(scoreByKeyword);
-    await vi.waitFor(() => expect(revealButtons()).toHaveLength(1));
+    await vi.waitFor(() => expect(showButtons()).toHaveLength(1));
 
     // When
-    revealButtons()[0].click();
+    showButtons()[0].click();
 
     // Then
     expect(stateOf(toxic)).toBe("revealed");
-    expect(revealButtons()).toHaveLength(0);
+    expect(notices()).toHaveLength(0);
   });
 
   it("unblurs comments when the model fails instead of hiding everything", async () => {
@@ -82,22 +97,22 @@ describe("CommentModerator on YouTube comments", () => {
     startModerator(failingModel);
 
     // Then
-    await vi.waitFor(() => expect(commentBodies().slice(0, 2).map(stateOf)).toEqual(["failed", "failed"]));
-    expect(revealButtons()).toHaveLength(0);
+    await vi.waitFor(() => expect(commentContents().slice(0, 2).map(stateOf)).toEqual(["failed", "failed"]));
+    expect(notices()).toHaveLength(0);
   });
 
   it("checks a reused comment element again when YouTube replaces its text", async () => {
     // Given
-    const [, toxic] = commentBodies();
+    const [, toxic] = commentContents();
     const moderator = startModerator(scoreByKeyword);
     await vi.waitFor(() => expect(stateOf(toxic)).toBe("hidden"));
 
     // When
-    toxic.textContent = "Lovely song";
+    commentText(toxic).textContent = "Lovely song";
     moderator.scan();
 
     // Then
     await vi.waitFor(() => expect(stateOf(toxic)).toBe("safe"));
-    expect(revealButtons()).toHaveLength(0);
+    expect(notices()).toHaveLength(0);
   });
 });

@@ -1,9 +1,8 @@
 import { COMMENTS_PER_REQUEST, TOXICITY_THRESHOLD } from "../shared/config";
+import { createHiddenCommentNotice, type NoticeLabels } from "./hidden-comment-notice";
 import type { SiteAdapter } from "./sites/site-adapter";
 
 export const STATE_ATTRIBUTE = "data-peaceful-state";
-export const REVEAL_BUTTON_CLASS = "peaceful-reveal-button";
-const REVEAL_BUTTON_LABEL = "Show hidden comment";
 const SCAN_DELAY_MS = 150;
 const VISIBILITY_MARGIN = "800px";
 
@@ -12,7 +11,7 @@ export type ScoreComments = (texts: string[]) => Promise<number[]>;
 
 export class CommentModerator {
   private readonly checkedTexts = new WeakMap<HTMLElement, string>();
-  private readonly revealButtons = new WeakMap<HTMLElement, HTMLButtonElement>();
+  private readonly notices = new WeakMap<HTMLElement, HTMLElement>();
   private readonly queue = new Map<HTMLElement, string>();
   private readonly visibility = new IntersectionObserver((entries) => this.onVisibilityChange(entries), {
     rootMargin: VISIBILITY_MARGIN,
@@ -23,6 +22,7 @@ export class CommentModerator {
   constructor(
     private readonly site: SiteAdapter,
     private readonly scoreComments: ScoreComments,
+    private readonly noticeLabels: NoticeLabels,
     private readonly root: HTMLElement = document.documentElement,
   ) {}
 
@@ -46,15 +46,15 @@ export class CommentModerator {
   }
 
   private inspect(comment: Element): void {
-    const body = this.site.findCommentBody(comment);
-    const text = body?.textContent?.trim();
-    if (!body || !text || this.checkedTexts.get(body) === text) {
+    const content = this.site.findCommentContent(comment);
+    const text = this.site.findCommentText(comment);
+    if (!content || !text || this.checkedTexts.get(content) === text) {
       return;
     }
-    this.checkedTexts.set(body, text);
-    this.removeRevealButton(body);
-    this.setState(body, "pending");
-    this.visibility.observe(body);
+    this.checkedTexts.set(content, text);
+    this.removeNotice(content);
+    this.setState(content, "pending");
+    this.visibility.observe(content);
   }
 
   private onVisibilityChange(entries: IntersectionObserverEntry[]): void {
@@ -62,11 +62,11 @@ export class CommentModerator {
     void this.flush();
   }
 
-  private enqueue(body: HTMLElement): void {
-    this.visibility.unobserve(body);
-    const text = this.checkedTexts.get(body);
+  private enqueue(content: HTMLElement): void {
+    this.visibility.unobserve(content);
+    const text = this.checkedTexts.get(content);
     if (text) {
-      this.queue.set(body, text);
+      this.queue.set(content, text);
     }
   }
 
@@ -86,68 +86,59 @@ export class CommentModerator {
 
   private takeBatch(): [HTMLElement, string][] {
     const batch = [...this.queue].slice(0, COMMENTS_PER_REQUEST);
-    batch.forEach(([body]) => this.queue.delete(body));
+    batch.forEach(([content]) => this.queue.delete(content));
     return batch;
   }
 
   private async classify(batch: [HTMLElement, string][]): Promise<void> {
     try {
       const scores = await this.scoreComments(batch.map(([, text]) => text));
-      batch.forEach(([body, text], index) => this.applyScore(body, text, scores[index]));
+      batch.forEach(([content, text], index) => this.applyScore(content, text, scores[index]));
     } catch (error) {
       console.warn("Peaceful Comments could not check comments", error);
-      batch.forEach(([body, text]) => this.applyFailure(body, text));
+      batch.forEach(([content, text]) => this.applyFailure(content, text));
     }
   }
 
-  private applyScore(body: HTMLElement, text: string, score: number): void {
-    if (!this.isCurrent(body, text)) {
+  private applyScore(content: HTMLElement, text: string, score: number): void {
+    if (!this.isCurrent(content, text)) {
       return;
     }
     if (score >= TOXICITY_THRESHOLD) {
-      this.hide(body);
+      this.hide(content);
     } else {
-      this.setState(body, "safe");
+      this.setState(content, "safe");
     }
   }
 
-  private applyFailure(body: HTMLElement, text: string): void {
-    if (this.isCurrent(body, text)) {
-      this.setState(body, "failed");
+  private applyFailure(content: HTMLElement, text: string): void {
+    if (this.isCurrent(content, text)) {
+      this.setState(content, "failed");
     }
   }
 
-  private isCurrent(body: HTMLElement, text: string): boolean {
-    return this.checkedTexts.get(body) === text;
+  private isCurrent(content: HTMLElement, text: string): boolean {
+    return this.checkedTexts.get(content) === text;
   }
 
-  private hide(body: HTMLElement): void {
-    this.setState(body, "hidden");
-    const button = createRevealButton(() => this.reveal(body));
-    body.after(button);
-    this.revealButtons.set(body, button);
+  private hide(content: HTMLElement): void {
+    this.setState(content, "hidden");
+    const notice = createHiddenCommentNotice(this.noticeLabels, () => this.reveal(content));
+    content.after(notice);
+    this.notices.set(content, notice);
   }
 
-  private reveal(body: HTMLElement): void {
-    this.setState(body, "revealed");
-    this.removeRevealButton(body);
+  private reveal(content: HTMLElement): void {
+    this.setState(content, "revealed");
+    this.removeNotice(content);
   }
 
-  private removeRevealButton(body: HTMLElement): void {
-    this.revealButtons.get(body)?.remove();
-    this.revealButtons.delete(body);
+  private removeNotice(content: HTMLElement): void {
+    this.notices.get(content)?.remove();
+    this.notices.delete(content);
   }
 
-  private setState(body: HTMLElement, state: CommentState): void {
-    body.setAttribute(STATE_ATTRIBUTE, state);
+  private setState(content: HTMLElement, state: CommentState): void {
+    content.setAttribute(STATE_ATTRIBUTE, state);
   }
-}
-
-function createRevealButton(onReveal: () => void): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = REVEAL_BUTTON_CLASS;
-  button.textContent = REVEAL_BUTTON_LABEL;
-  button.addEventListener("click", onReveal, { once: true });
-  return button;
 }
