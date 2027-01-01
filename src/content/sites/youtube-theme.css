@@ -1,0 +1,7 @@
+html {
+  --peaceful-text-color: #0f0f0f;
+}
+
+html[dark] {
+  --peaceful-text-color: #f1f1f1;
+}

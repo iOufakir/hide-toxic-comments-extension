@@ -23,3 +23,9 @@
 
 # Ignore any personal or sensitive information
 /.env*
+
+node_modules/
+/dist/
+/models/
+/.model-venv/
+/test-results/

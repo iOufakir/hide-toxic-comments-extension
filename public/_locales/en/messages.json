@@ -1,0 +1,18 @@
+{
+  "extensionName": {
+    "message": "Peaceful Comments",
+    "description": "Name shown in the Chrome Web Store and on chrome://extensions"
+  },
+  "extensionDescription": {
+    "message": "Hides toxic comments with an on-device AI model. Your comments never leave your browser.",
+    "description": "Short description shown in the Chrome Web Store"
+  },
+  "hiddenCommentReason": {
+    "message": "Hidden: may be offensive",
+    "description": "Replaces a hidden comment; explains why it is hidden"
+  },
+  "showHiddenComment": {
+    "message": "Show",
+    "description": "Button that reveals a hidden comment"
+  }
+}

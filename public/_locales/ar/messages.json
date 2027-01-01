@@ -1,0 +1,18 @@
+{
+  "extensionName": {
+    "message": "Peaceful Comments",
+    "description": "Name shown in the Chrome Web Store and on chrome://extensions"
+  },
+  "extensionDescription": {
+    "message": "يخفي التعليقات المسيئة باستخدام نموذج ذكاء اصطناعي يعمل على جهازك. لا تغادر تعليقاتك متصفحك أبدًا.",
+    "description": "Short description shown in the Chrome Web Store"
+  },
+  "hiddenCommentReason": {
+    "message": "مخفي: قد يكون مسيئًا",
+    "description": "Replaces a hidden comment; explains why it is hidden"
+  },
+  "showHiddenComment": {
+    "message": "إظهار",
+    "description": "Button that reveals a hidden comment"
+  }
+}

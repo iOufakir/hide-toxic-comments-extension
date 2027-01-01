@@ -1,0 +1,36 @@
+{
+  "name": "peaceful-comments",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Chrome extension that hides toxic comments with an on-device multilingual model.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "model:prepare": "bash scripts/prepare-model.sh",
+    "model:evaluate": "node scripts/evaluate-model.mjs",
+    "test:e2e": "npm run build && node tests/e2e/youtube.e2e.mjs",
+    "e2e:install": "playwright install chromium"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iOufakir/Hide-Toxic-Comments-Chrome-extension.git"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.4.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

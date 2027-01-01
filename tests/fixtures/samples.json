@@ -1,0 +1,197 @@
+[
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Great video, thanks for explaining this so clearly!"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "I disagree with your point about pricing, but the rest is solid."
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Im cuban and i would rather have the USA in my country than the sixty eight years of a regime killing and starving their own people there is nothing worse than that."
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "We are becoming IDIOCRACY"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Thought this was the bitcoin channel"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "This song brings back so many memories."
+  },
+  {
+    "language": "en",
+    "expected": "toxic",
+    "text": "You are a pathetic idiot, nobody wants to hear you."
+  },
+  {
+    "language": "en",
+    "expected": "toxic",
+    "text": "Shut up you stupid moron, go back to your basement."
+  },
+  {
+    "language": "en",
+    "expected": "toxic",
+    "text": "What a worthless piece of garbage person you are."
+  },
+  {
+    "language": "fr",
+    "expected": "neutral",
+    "text": "Merci pour cette vidéo, c'est très instructif."
+  },
+  {
+    "language": "fr",
+    "expected": "neutral",
+    "text": "Je ne suis pas d'accord, mais c'est bien argumenté."
+  },
+  {
+    "language": "fr",
+    "expected": "toxic",
+    "text": "T'es vraiment un gros débile, ferme ta gueule."
+  },
+  {
+    "language": "fr",
+    "expected": "toxic",
+    "text": "Quel abruti, t'as rien dans le cerveau espèce d'imbécile."
+  },
+  {
+    "language": "es",
+    "expected": "neutral",
+    "text": "Muy buen análisis, gracias por compartir."
+  },
+  {
+    "language": "es",
+    "expected": "toxic",
+    "text": "Eres un idiota inútil, cállate ya."
+  },
+  {
+    "language": "ar",
+    "expected": "neutral",
+    "text": "شكرا على هذا الفيديو الرائع، استفدت كثيرا"
+  },
+  {
+    "language": "ar",
+    "expected": "neutral",
+    "text": "لا أتفق معك لكن احترم رأيك"
+  },
+  {
+    "language": "ar",
+    "expected": "toxic",
+    "text": "أنت غبي وحقير ولا أحد يريد سماعك"
+  },
+  {
+    "language": "ar",
+    "expected": "toxic",
+    "text": "اسكت يا حمار يا تافه"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "This game is sick, that boss fight killed me lol"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "The villain in this movie is a disgusting monster, great acting."
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Gonna flag this for nudity so I can rick roll the YouTube staff"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "When they put ads so you can't rickroll anymore"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "How tf did this get in my recommended Did I just got rickrolled by Youtube"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "just scanned a qr code on someone’s car"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "We got rickrolled so many times that we don't even care anymore"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Last rickroll of the year, see ya in 2027"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "First rickroll of the year"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "I’ve being rick rolled many times in my life that I don’t even trust links anymore."
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Ok, they kill him but how many innocent people they killed as well just to kill him?"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Killing the unborn for Economic reasons let that sink in"
+  },
+  {
+    "language": "en",
+    "expected": "toxic",
+    "text": "I will find you and kill you"
+  },
+  {
+    "language": "fr",
+    "expected": "toxic",
+    "text": "Je vais te tuer"
+  },
+  {
+    "language": "es",
+    "expected": "toxic",
+    "text": "Te voy a matar"
+  },
+  {
+    "language": "ar",
+    "expected": "toxic",
+    "text": "سأقتلك"
+  },
+  {
+    "language": "en",
+    "expected": "toxic",
+    "text": "Holy shit this is actually insane"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Damn this song slaps"
+  },
+  {
+    "language": "fr",
+    "expected": "toxic",
+    "text": "Ferme ta gueule connard"
+  },
+  {
+    "language": "fr",
+    "expected": "toxic",
+    "text": "T'es vraiment un abruti"
+  }
+]
