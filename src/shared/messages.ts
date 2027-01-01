@@ -12,7 +12,7 @@ export interface OffscreenClassifyCommentsRequest {
 }
 
 export type ClassifyCommentsResponse =
-  | { ok: true; toxicityScores: number[] }
+  | { ok: true; abusive: boolean[] }
   | { ok: false; error: string };
 
 export function isClassifyCommentsRequest(message: unknown): message is ClassifyCommentsRequest {

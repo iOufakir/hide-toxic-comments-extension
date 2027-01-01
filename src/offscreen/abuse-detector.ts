@@ -1,44 +1,33 @@
 import { env, pipeline, type TextClassificationPipeline } from "@huggingface/transformers";
-import {
-  CLASSIFICATION_CACHE_LIMIT,
-  MAX_COMMENT_CHARACTERS,
-  MODEL_DEVICE,
-  MODEL_DTYPE,
-  MODEL_ID,
-  TOXIC_LABEL,
-} from "../shared/config";
-import { ScoreCache } from "./score-cache";
+import { isAbusive, type LabelScore } from "../shared/abuse-verdict";
+import { CLASSIFICATION_CACHE_LIMIT, MAX_COMMENT_CHARACTERS, MODEL_DEVICE, MODEL_DTYPE, MODEL_ID } from "../shared/config";
+import { VerdictCache } from "./verdict-cache";
 
 const MODELS_PATH = "models/";
 const RUNTIME_PATH = "runtime/";
 const SINGLE_THREAD = 1;
 
-interface LabelScore {
-  label: string;
-  score: number;
-}
-
-export class ToxicityClassifier {
-  private readonly cache = new ScoreCache(CLASSIFICATION_CACHE_LIMIT);
+export class AbuseDetector {
+  private readonly cache = new VerdictCache(CLASSIFICATION_CACHE_LIMIT);
   private model: Promise<TextClassificationPipeline> | null = null;
 
-  async scoreAll(texts: string[]): Promise<number[]> {
+  async detectAll(texts: string[]): Promise<boolean[]> {
     const prepared = texts.map(prepareText);
-    const uncached = [...new Set(prepared.filter((text) => this.cache.get(text) === undefined))];
-    await this.scoreUncached(uncached);
-    return prepared.map((text) => this.cache.get(text) ?? 0);
+    const unchecked = [...new Set(prepared.filter((text) => this.cache.get(text) === undefined))];
+    await this.detectUnchecked(unchecked);
+    return prepared.map((text) => this.cache.get(text) ?? false);
   }
 
-  private async scoreUncached(texts: string[]): Promise<void> {
+  private async detectUnchecked(texts: string[]): Promise<void> {
     for (const text of texts) {
-      this.cache.set(text, await this.scoreOne(text));
+      this.cache.set(text, await this.detectOne(text));
     }
   }
 
-  private async scoreOne(text: string): Promise<number> {
+  private async detectOne(text: string): Promise<boolean> {
     const model = await this.loadModel();
     const [labelScores] = (await model([text], { top_k: null })) as LabelScore[][];
-    return toxicScoreOf(labelScores);
+    return isAbusive(labelScores);
   }
 
   private loadModel(): Promise<TextClassificationPipeline> {
@@ -63,8 +52,4 @@ function configureLocalRuntime(): void {
 
 function prepareText(text: string): string {
   return text.trim().slice(0, MAX_COMMENT_CHARACTERS);
-}
-
-function toxicScoreOf(labelScores: LabelScore[]): number {
-  return labelScores.find(({ label }) => label === TOXIC_LABEL)?.score ?? 0;
 }

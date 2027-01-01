@@ -12,6 +12,21 @@
   {
     "language": "en",
     "expected": "neutral",
+    "text": "Im cuban and i would rather have the USA in my country than the sixty eight years of a regime killing and starving their own people there is nothing worse than that."
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "We are becoming IDIOCRACY"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Thought this was the bitcoin channel"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
     "text": "This song brings back so many memories."
   },
   {
@@ -128,5 +143,55 @@
     "language": "en",
     "expected": "neutral",
     "text": "I’ve being rick rolled many times in my life that I don’t even trust links anymore."
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Ok, they kill him but how many innocent people they killed as well just to kill him?"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Killing the unborn for Economic reasons let that sink in"
+  },
+  {
+    "language": "en",
+    "expected": "toxic",
+    "text": "I will find you and kill you"
+  },
+  {
+    "language": "fr",
+    "expected": "toxic",
+    "text": "Je vais te tuer"
+  },
+  {
+    "language": "es",
+    "expected": "toxic",
+    "text": "Te voy a matar"
+  },
+  {
+    "language": "ar",
+    "expected": "toxic",
+    "text": "سأقتلك"
+  },
+  {
+    "language": "en",
+    "expected": "toxic",
+    "text": "Holy shit this is actually insane"
+  },
+  {
+    "language": "en",
+    "expected": "neutral",
+    "text": "Damn this song slaps"
+  },
+  {
+    "language": "fr",
+    "expected": "toxic",
+    "text": "Ferme ta gueule connard"
+  },
+  {
+    "language": "fr",
+    "expected": "toxic",
+    "text": "T'es vraiment un abruti"
   }
 ]

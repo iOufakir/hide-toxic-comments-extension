@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">Peaceful Comments</title>
+  <defs>
+    <linearGradient id="teal" x2="1" y2="1">
+      <stop stop-color="#237963"/>
+      <stop offset="1" stop-color="#12453F"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="27" fill="url(#teal)"/>
+  <path fill="#F5FFF7" d="M47 31h34a21 21 0 0 1 21 21v13a21 21 0 0 1-21 21H59L45 97a3 3 0 0 1-5-2.4V85a21 21 0 0 1-14-20V52a21 21 0 0 1 21-21Z"/>
+  <path fill="#237963" d="M82 42C60 42 47 49 47 62a15 15 0 0 0 15 15c13 0 20-13 20-35Z"/>
+  <path d="M48 76c6-9 13-15 21-20" fill="none" stroke="#F5FFF7" stroke-width="5" stroke-linecap="round"/>
+</svg>

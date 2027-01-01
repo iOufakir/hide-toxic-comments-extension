@@ -1,4 +1,4 @@
-import { COMMENTS_PER_REQUEST, TOXICITY_THRESHOLD } from "../shared/config";
+import { COMMENTS_PER_REQUEST } from "../shared/config";
 import { createHiddenCommentNotice, type NoticeLabels } from "./hidden-comment-notice";
 import type { SiteAdapter } from "./sites/site-adapter";
 
@@ -7,7 +7,7 @@ const SCAN_DELAY_MS = 150;
 const VISIBILITY_MARGIN = "800px";
 
 export type CommentState = "pending" | "safe" | "hidden" | "revealed" | "failed";
-export type ScoreComments = (texts: string[]) => Promise<number[]>;
+export type DetectAbuse = (texts: string[]) => Promise<boolean[]>;
 
 export class CommentModerator {
   private readonly checkedTexts = new WeakMap<HTMLElement, string>();
@@ -21,7 +21,7 @@ export class CommentModerator {
 
   constructor(
     private readonly site: SiteAdapter,
-    private readonly scoreComments: ScoreComments,
+    private readonly detectAbuse: DetectAbuse,
     private readonly noticeLabels: NoticeLabels,
     private readonly root: HTMLElement = document.documentElement,
   ) {}
@@ -92,19 +92,19 @@ export class CommentModerator {
 
   private async classify(batch: [HTMLElement, string][]): Promise<void> {
     try {
-      const scores = await this.scoreComments(batch.map(([, text]) => text));
-      batch.forEach(([content, text], index) => this.applyScore(content, text, scores[index]));
+      const verdicts = await this.detectAbuse(batch.map(([, text]) => text));
+      batch.forEach(([content, text], index) => this.applyVerdict(content, text, verdicts[index]));
     } catch (error) {
       console.warn("Peaceful Comments could not check comments", error);
       batch.forEach(([content, text]) => this.applyFailure(content, text));
     }
   }
 
-  private applyScore(content: HTMLElement, text: string, score: number): void {
+  private applyVerdict(content: HTMLElement, text: string, abusive: boolean): void {
     if (!this.isCurrent(content, text)) {
       return;
     }
-    if (score >= TOXICITY_THRESHOLD) {
+    if (abusive) {
       this.hide(content);
     } else {
       this.setState(content, "safe");

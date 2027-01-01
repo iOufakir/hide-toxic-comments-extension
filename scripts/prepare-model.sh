@@ -1,63 +1,43 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly SOURCE_MODEL="textdetox/bert-multilingual-toxicity-classifier"
-readonly MODEL_ID="textdetox-bert-multilingual-toxicity"
-readonly ONNX_OPSET="18"
-readonly VENV_DIRECTORY=".model-venv"
+readonly SOURCE_MODEL="Horizon-Labs/multilingual-toxicity-small"
+readonly SOURCE_REVISION="2e6aef102fa920269f578611c9259c9b0335d383"
+readonly MODEL_ID="horizon-multilingual-toxicity-small"
 readonly OUTPUT_DIRECTORY="models/${MODEL_ID}"
-readonly EXPORT_DIRECTORY="$(mktemp -d)"
-trap 'rm -rf "${EXPORT_DIRECTORY}"' EXIT
-
-create_python_environment() {
-  if [[ ! -d "${VENV_DIRECTORY}" ]]; then
-    python3 -m venv "${VENV_DIRECTORY}"
-  fi
-  "${VENV_DIRECTORY}/bin/pip" install --quiet --upgrade pip
-  "${VENV_DIRECTORY}/bin/pip" install --quiet "optimum-onnx[onnxruntime]"
-}
-
-export_to_onnx() {
-  "${VENV_DIRECTORY}/bin/optimum-cli" export onnx \
-    --model "${SOURCE_MODEL}" \
-    --task text-classification \
-    --opset "${ONNX_OPSET}" \
-    "${EXPORT_DIRECTORY}"
-}
-
-quantize_and_package() {
-  "${VENV_DIRECTORY}/bin/python" - "${EXPORT_DIRECTORY}" "${OUTPUT_DIRECTORY}" <<'PYTHON'
-import json
-import shutil
-import sys
-from pathlib import Path
-
-from onnxruntime.quantization import QuantType, quantize_dynamic
-
-export_directory, output_directory = Path(sys.argv[1]), Path(sys.argv[2])
-model_files = ["config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "vocab.txt"]
-labels = {"0": "neutral", "1": "toxic"}
-
-shutil.rmtree(output_directory, ignore_errors=True)
-(output_directory / "onnx").mkdir(parents=True)
-for file in model_files:
-    shutil.copy(export_directory / file, output_directory / file)
-
-config_path = output_directory / "config.json"
-config = json.loads(config_path.read_text())
-config["id2label"] = labels
-config["label2id"] = {label: int(index) for index, label in labels.items()}
-config_path.write_text(json.dumps(config, indent=2))
-
-quantize_dynamic(
-    export_directory / "model.onnx",
-    output_directory / "onnx" / "model_quantized.onnx",
-    weight_type=QuantType.QInt8,
+readonly DOWNLOAD_DIRECTORY="$(mktemp -d)"
+readonly MODEL_FILES=(
+  "config.json"
+  "tokenizer.json"
+  "tokenizer_config.json"
+  "special_tokens_map.json"
+  "onnx/model_quantized.onnx"
+  "LICENSE"
+  "NOTICE"
+  "SHA256SUMS"
 )
-PYTHON
+trap 'rm -rf "${DOWNLOAD_DIRECTORY}"' EXIT
+
+download_model_files() {
+  for file in "${MODEL_FILES[@]}"; do
+    curl --fail --location --silent --show-error --create-dirs \
+      --output "${DOWNLOAD_DIRECTORY}/${file}" \
+      "https://huggingface.co/${SOURCE_MODEL}/resolve/${SOURCE_REVISION}/${file}"
+  done
 }
 
-create_python_environment
-export_to_onnx
-quantize_and_package
+verify_checksums() {
+  (cd "${DOWNLOAD_DIRECTORY}" && grep -E " (config|tokenizer|tokenizer_config|special_tokens_map)\.json$| onnx/model_quantized\.onnx$" SHA256SUMS | shasum -a 256 --check --quiet)
+}
+
+install_model() {
+  rm -rf "${OUTPUT_DIRECTORY}" "${DOWNLOAD_DIRECTORY}/SHA256SUMS"
+  mkdir -p "$(dirname "${OUTPUT_DIRECTORY}")"
+  mv "${DOWNLOAD_DIRECTORY}" "${OUTPUT_DIRECTORY}"
+  chmod -R u=rwX,go=rX "${OUTPUT_DIRECTORY}"
+}
+
+download_model_files
+verify_checksums
+install_model
 echo "Model ready in ${OUTPUT_DIRECTORY}"

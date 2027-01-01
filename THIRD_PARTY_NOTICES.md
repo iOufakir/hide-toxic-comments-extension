@@ -1,22 +1,17 @@
 # Third-party notices
 
-## textdetox/bert-multilingual-toxicity-classifier
+## Horizon-Labs/multilingual-toxicity-small
 
-- Source: https://huggingface.co/textdetox/bert-multilingual-toxicity-classifier
-- Authors: the TextDetox team
-- Licence: OpenRAIL++, as declared on the model card (`license: openrail++`)
+- Source: https://huggingface.co/Horizon-Labs/multilingual-toxicity-small (revision `2e6aef102fa920269f578611c9259c9b0335d383`)
+- Authors: Horizon Labs
+- Licence: Apache-2.0
+- Base model: [`jhu-clsp/mmBERT-small`](https://huggingface.co/jhu-clsp/mmBERT-small), MIT, copyright the mmBERT authors (Johns Hopkins University CLSP). The weights and tokenizer derive from it.
 
-**Modifications made by this project** (`scripts/prepare-model.sh`):
-- Converted from PyTorch to ONNX (opset 18).
-- Compressed weights to 8-bit (dynamic int8 quantization).
-- Added label names (`0 = neutral`, `1 = toxic`) to `config.json`.
+**Modifications made by this project:** none. `scripts/prepare-model.sh` downloads the published ONNX model and tokenizer files and verifies them against the published `SHA256SUMS`.
 
-**Obligations before public distribution** (Chrome Web Store release):
-- Include a full copy of the OpenRAIL++ licence with the extension.
-- Add the licence's use restrictions to the extension's terms of use and tell users the model is covered by them.
-- Keep this notice and the authors' attribution.
+**Obligations:** the model's `LICENSE` (Apache-2.0) and `NOTICE` (which includes the mmBERT MIT notice) are copied into `dist/models/horizon-multilingual-toxicity-small/` and must ship with every distributed build. Keep this attribution.
 
-The use restrictions forbid, among other things, using the model to harass, defame, discriminate against or profile people. Hiding comments from the user's own view is allowed. Do not build features that score, label or publish lists of specific users.
+A fine-tuned version made by this project is a derivative: it may be distributed under Apache-2.0, must keep both notices and must state that the files were changed.
 
 ## Runtime libraries
 

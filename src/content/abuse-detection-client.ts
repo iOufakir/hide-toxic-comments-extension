@@ -2,7 +2,7 @@ import { CLASSIFY_COMMENTS, type ClassifyCommentsRequest, type ClassifyCommentsR
 
 const MISSING_RESPONSE_ERROR = "The extension background did not respond";
 
-export async function scoreComments(texts: string[]): Promise<number[]> {
+export async function detectAbuse(texts: string[]): Promise<boolean[]> {
   const request: ClassifyCommentsRequest = { type: CLASSIFY_COMMENTS, texts };
   const response: ClassifyCommentsResponse | undefined = await chrome.runtime.sendMessage(request);
   if (!response) {
@@ -11,5 +11,5 @@ export async function scoreComments(texts: string[]): Promise<number[]> {
   if (!response.ok) {
     throw new Error(response.error);
   }
-  return response.toxicityScores;
+  return response.abusive;
 }

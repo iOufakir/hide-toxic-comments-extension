@@ -1,14 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CommentModerator, STATE_ATTRIBUTE, type ScoreComments } from "../src/content/comment-moderator";
+import { CommentModerator, type DetectAbuse, STATE_ATTRIBUTE } from "../src/content/comment-moderator";
 import { NOTICE_CLASS, SHOW_BUTTON_CLASS } from "../src/content/hidden-comment-notice";
 import { youtubeAdapter } from "../src/content/sites/youtube-adapter";
 
 const FIXTURE = readFileSync(join(import.meta.dirname, "fixtures", "youtube-comments.html"), "utf8");
 const TOXIC_WORD = "idiot";
-const TOXIC_SCORE = 0.97;
-const NEUTRAL_SCORE = 0.02;
 const NOTICE_LABELS = { reason: "Hidden: may be offensive", show: "Show" };
 
 class ImmediatelyVisibleObserver {
@@ -20,8 +18,7 @@ class ImmediatelyVisibleObserver {
   disconnect(): void {}
 }
 
-const scoreByKeyword: ScoreComments = async (texts) =>
-  texts.map((text) => (text.includes(TOXIC_WORD) ? TOXIC_SCORE : NEUTRAL_SCORE));
+const detectByKeyword: DetectAbuse = async (texts) => texts.map((text) => text.includes(TOXIC_WORD));
 
 const IMAGE_ATTACHMENT_SELECTOR = "ytw-comment-image-attachment-view-model";
 
@@ -45,8 +42,8 @@ function showButtons(): HTMLButtonElement[] {
   return [...document.querySelectorAll<HTMLButtonElement>(`.${SHOW_BUTTON_CLASS}`)];
 }
 
-function startModerator(scoreComments: ScoreComments): CommentModerator {
-  const moderator = new CommentModerator(youtubeAdapter, scoreComments, NOTICE_LABELS);
+function startModerator(detectAbuse: DetectAbuse): CommentModerator {
+  const moderator = new CommentModerator(youtubeAdapter, detectAbuse, NOTICE_LABELS);
   moderator.scan();
   return moderator;
 }
@@ -62,7 +59,7 @@ describe("CommentModerator on YouTube comments", () => {
     const [neutral, toxic, empty] = commentContents();
 
     // When
-    startModerator(scoreByKeyword);
+    startModerator(detectByKeyword);
 
     // Then
     await vi.waitFor(() => expect(stateOf(toxic)).toBe("hidden"));
@@ -77,7 +74,7 @@ describe("CommentModerator on YouTube comments", () => {
   it("reveals a hidden comment when the user clicks show", async () => {
     // Given
     const [, toxic] = commentContents();
-    startModerator(scoreByKeyword);
+    startModerator(detectByKeyword);
     await vi.waitFor(() => expect(showButtons()).toHaveLength(1));
 
     // When
@@ -90,7 +87,7 @@ describe("CommentModerator on YouTube comments", () => {
 
   it("unblurs comments when the model fails instead of hiding everything", async () => {
     // Given
-    const failingModel: ScoreComments = () => Promise.reject(new Error("model unavailable"));
+    const failingModel: DetectAbuse = () => Promise.reject(new Error("model unavailable"));
     vi.spyOn(console, "warn").mockImplementation(() => {});
 
     // When
@@ -104,7 +101,7 @@ describe("CommentModerator on YouTube comments", () => {
   it("checks a reused comment element again when YouTube replaces its text", async () => {
     // Given
     const [, toxic] = commentContents();
-    const moderator = startModerator(scoreByKeyword);
+    const moderator = startModerator(detectByKeyword);
     await vi.waitFor(() => expect(stateOf(toxic)).toBe("hidden"));
 
     // When

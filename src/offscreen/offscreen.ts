@@ -1,7 +1,7 @@
 import { type ClassifyCommentsResponse, isOffscreenClassifyCommentsRequest } from "../shared/messages";
-import { ToxicityClassifier } from "./toxicity-classifier";
+import { AbuseDetector } from "./abuse-detector";
 
-const classifier = new ToxicityClassifier();
+const detector = new AbuseDetector();
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!isOffscreenClassifyCommentsRequest(message)) {
@@ -13,9 +13,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
 async function classify(texts: string[]): Promise<ClassifyCommentsResponse> {
   try {
-    return { ok: true, toxicityScores: await classifier.scoreAll(texts) };
+    return { ok: true, abusive: await detector.detectAll(texts) };
   } catch (error) {
-    console.error("Toxicity classification failed", error);
+    console.error("Abuse detection failed", error);
     return { ok: false, error: String(error) };
   }
 }

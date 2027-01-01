@@ -1,6 +1,6 @@
-import { scoreComments } from "./classification-client";
+import { detectAbuse } from "./abuse-detection-client";
 import { CommentModerator } from "./comment-moderator";
 import { loadNoticeLabels } from "./notice-labels";
 import { youtubeAdapter } from "./sites/youtube-adapter";
 
-new CommentModerator(youtubeAdapter, scoreComments, loadNoticeLabels()).start();
+new CommentModerator(youtubeAdapter, detectAbuse, loadNoticeLabels()).start();
